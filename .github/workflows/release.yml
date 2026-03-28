@@ -1,0 +1,38 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*.*.*"
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install rsvg for icons
+        run: sudo apt-get update && sudo apt-get install -y librsvg2-bin
+
+      - name: Generate PNG icons from SVG
+        run: |
+          cd icons
+          for s in 16 32 48 128; do
+            rsvg-convert -w "$s" -h "$s" icon-elegant-light.svg -o "icon-${s}.png"
+          done
+
+      - name: Package extension zip
+        run: |
+          VER="${GITHUB_REF#refs/tags/v}"
+          mkdir -p release
+          zip -r "release/linkedout-feed-filter-v${VER}.zip" manifest.json src icons \
+            -x "**/.DS_Store"
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: release/*.zip
+          generate_release_notes: true

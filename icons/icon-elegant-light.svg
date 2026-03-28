@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="title">
+  <title id="title">LinkedOut - Feed Filter</title>
+  <defs>
+    <linearGradient id="bg" x1="24" y1="20" x2="104" y2="108" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#F7FCFF"/>
+      <stop offset="1" stop-color="#E3F2FC"/>
+    </linearGradient>
+    <linearGradient id="bar" x1="32" y1="64" x2="96" y2="64" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#8BC4E8"/>
+      <stop offset="1" stop-color="#5FA8D4"/>
+    </linearGradient>
+  </defs>
+  <rect width="128" height="128" rx="30" fill="url(#bg)"/>
+  <rect x="32" y="36" width="64" height="8" rx="4" fill="url(#bar)" opacity="0.92"/>
+  <ellipse cx="64" cy="64" rx="38" ry="13" fill="#B8DBF2" opacity="0.72"/>
+  <rect x="32" y="60" width="64" height="8" rx="4" fill="url(#bar)" opacity="0.36"/>
+  <rect x="32" y="84" width="64" height="8" rx="4" fill="url(#bar)" opacity="0.92"/>
+</svg>

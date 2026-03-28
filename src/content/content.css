@@ -1,0 +1,79 @@
+/* Injected once into LinkedIn feed for filter UI */
+
+.linkedout-filter-post-root {
+  position: relative !important;
+  isolation: isolate;
+}
+
+.linkedout-filter-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 99999;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 16px;
+  text-align: center;
+  border-radius: 8px;
+  backdrop-filter: blur(14px) saturate(1.1);
+  -webkit-backdrop-filter: blur(14px) saturate(1.1);
+  /* Default dark-neutral so Dark Reader / LinkedIn dark don’t look like a solid white wall */
+  background: rgba(22, 24, 28, 0.82);
+  color: rgba(245, 245, 245, 0.95);
+  font:
+    13px/1.4 -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    Roboto,
+    sans-serif;
+  pointer-events: auto;
+}
+
+@media (prefers-color-scheme: light) {
+  .linkedout-filter-overlay {
+    background: rgba(255, 255, 255, 0.55);
+    color: rgba(0, 0, 0, 0.88);
+  }
+}
+
+/* LinkedIn dark theme (class on html/body in many builds) */
+.theme--dark .linkedout-filter-overlay,
+.artdeco-dark-theme .linkedout-filter-overlay {
+  background: rgba(16, 18, 22, 0.86);
+  color: rgba(255, 255, 255, 0.92);
+}
+
+.linkedout-filter-label {
+  max-width: 280px;
+  font-weight: 600;
+}
+
+.linkedout-filter-hint {
+  max-width: 320px;
+  font-size: 12px;
+  opacity: 0.85;
+}
+
+.linkedout-filter-reveal {
+  margin-top: 4px;
+  cursor: pointer;
+  border: 1px solid currentColor;
+  background: transparent;
+  color: inherit;
+  border-radius: 999px;
+  padding: 8px 16px;
+  font: inherit;
+  font-weight: 600;
+}
+
+.linkedout-filter-reveal:hover {
+  opacity: 0.9;
+}
+
+.linkedout-filter-reveal:focus-visible {
+  outline: 2px solid #0a66c2;
+  outline-offset: 2px;
+}

@@ -1,0 +1,17 @@
+{
+  "name": "linkedout",
+  "version": "1.0.0",
+  "description": "Chrome extension (Manifest V3) that blurs posts on `https://www.linkedin.com/feed/*` when the post text contains any of your configured phrases (case-insensitive substring match). Each filtered post has a **Reveal** button to show it once.",
+  "main": "index.js",
+  "scripts": {
+    "package": "bash scripts/package-extension.sh",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "devDependencies": {
+    "playwright": "^1.49.0"
+  }
+}

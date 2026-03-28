@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>LinkedOut — Feed Filter</title>
+    <link rel="stylesheet" href="options.css" />
+  </head>
+  <body>
+    <main class="wrap">
+      <h1>LinkedOut — Feed Filter</h1>
+      <p class="lede">
+        Phrases are matched case-insensitively in LinkedIn feed posts. Matching
+        posts are blurred until you choose <strong>Reveal</strong>.
+      </p>
+
+      <label class="row toggle">
+        <input type="checkbox" id="enabled" checked />
+        <span>Enable filtering on linkedin.com/feed</span>
+      </label>
+
+      <section class="panel">
+        <div class="panel-head">
+          <h2>Phrases</h2>
+          <button type="button" id="resetDefaults" class="btn secondary">
+            Restore defaults
+          </button>
+        </div>
+        <p class="hint">
+          One phrase per line. Substrings match (e.g.
+          <code>excited to join</code> matches “I’m excited to join …”).
+        </p>
+        <textarea
+          id="keywords"
+          rows="14"
+          spellcheck="false"
+          placeholder="i'm happy to announce&#10;i'm excited to join"
+        ></textarea>
+        <div class="actions">
+          <button type="button" id="save" class="btn primary">Save</button>
+          <span id="status" class="status" aria-live="polite"></span>
+        </div>
+      </section>
+
+      <p class="foot">
+        Open
+        <a
+          href="https://www.linkedin.com/feed/"
+          target="_blank"
+          rel="noopener noreferrer"
+          >linkedin.com/feed</a
+        >
+        after saving. Reload the tab if settings don’t apply immediately.
+      </p>
+    </main>
+    <script src="../shared/defaultKeywords.js"></script>
+    <script src="options.js"></script>
+  </body>
+</html>
