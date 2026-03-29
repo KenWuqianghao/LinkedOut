@@ -135,3 +135,27 @@ globalThis.LINKED_OUT_DEFAULT_KEYWORDS = [
   "operations intern",
   "mission intern",
 ];
+
+/**
+ * Pick keywords from chrome.storage.sync / .local. Empty arrays are ignored so a
+ * first install or stale [] does not disable filtering until the user opens Options.
+ * Precedence: non-empty sync → non-empty local → bundled defaults.
+ */
+globalThis.LINKED_OUT_RESOLVE_STORED_PHRASES = function (sync, loc, keywordsKey) {
+  const defaults = Array.isArray(globalThis.LINKED_OUT_DEFAULT_KEYWORDS)
+    ? globalThis.LINKED_OUT_DEFAULT_KEYWORDS.slice()
+    : [];
+  const from = (raw) =>
+    raw != null && Array.isArray(raw)
+      ? raw.map((p) => String(p)).filter(Boolean)
+      : [];
+  const syncArr = Object.prototype.hasOwnProperty.call(sync, keywordsKey)
+    ? from(/** @type {unknown} */ (sync[keywordsKey]))
+    : [];
+  const locArr = Object.prototype.hasOwnProperty.call(loc, keywordsKey)
+    ? from(/** @type {unknown} */ (loc[keywordsKey]))
+    : [];
+  if (syncArr.length > 0) return syncArr;
+  if (locArr.length > 0) return locArr;
+  return defaults;
+};

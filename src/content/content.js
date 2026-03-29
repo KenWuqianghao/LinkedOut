@@ -487,25 +487,14 @@
           const enabled =
             enabledSync === false || enabledLoc === false ? false : true;
 
-          let phrases;
-          const syncKw = sync[STORAGE_KEYS.keywords];
-          const locKw = loc[STORAGE_KEYS.keywords];
-          if (
-            Object.prototype.hasOwnProperty.call(
-              sync,
-              STORAGE_KEYS.keywords,
-            ) &&
-            Array.isArray(syncKw)
-          ) {
-            phrases = syncKw.map((p) => String(p)).filter(Boolean);
-          } else if (
-            Object.prototype.hasOwnProperty.call(loc, STORAGE_KEYS.keywords) &&
-            Array.isArray(locKw)
-          ) {
-            phrases = locKw.map((p) => String(p)).filter(Boolean);
-          } else {
-            phrases = defaultPhrases.slice();
-          }
+          const phrases =
+            typeof globalThis.LINKED_OUT_RESOLVE_STORED_PHRASES === "function"
+              ? globalThis.LINKED_OUT_RESOLVE_STORED_PHRASES(
+                  sync,
+                  loc,
+                  STORAGE_KEYS.keywords,
+                )
+              : defaultPhrases.slice();
 
           resolve({ enabled, phrases });
         });
