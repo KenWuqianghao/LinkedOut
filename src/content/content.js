@@ -17,6 +17,9 @@
     phrases: [],
   };
 
+  /** False until `loadSettings()` finishes — avoids marking posts processed with an empty phrase list. */
+  let storageReady = false;
+
   const defaultPhrases = Array.isArray(globalThis.LINKED_OUT_DEFAULT_KEYWORDS)
     ? globalThis.LINKED_OUT_DEFAULT_KEYWORDS.slice()
     : [];
@@ -514,6 +517,15 @@
     });
   }
 
+  /** Clear scan bookkeeping only (keeps overlays / Reveal state). Lets posts re-evaluate after bfcache or late text paint. */
+  function stripProcessedMarkers() {
+    const body = document.body;
+    if (!body) return;
+    queryAllDeep(body, `[${ATTR_PROCESSED}]`).forEach((el) => {
+      el.removeAttribute(ATTR_PROCESSED);
+    });
+  }
+
   async function refreshSettings() {
     settings = await loadSettings();
     clearAllFilterState();
@@ -659,7 +671,7 @@
   }
 
   function scanDocument() {
-    if (!settings.enabled) return;
+    if (!storageReady || !settings.enabled) return;
 
     const root = document.body;
     if (!root) return;
@@ -675,10 +687,14 @@
   }
 
   function onMutations(mutations) {
-    if (!settings.enabled) return;
+    if (!storageReady || !settings.enabled) return;
     let need = false;
     for (let i = 0; i < mutations.length; i++) {
       const m = mutations[i];
+      if (m.type === "characterData") {
+        need = true;
+        break;
+      }
       if (m.addedNodes && m.addedNodes.length) {
         need = true;
         break;
@@ -692,11 +708,26 @@
       const target = document.body;
       if (!target) return;
       const obs = new MutationObserver(onMutations);
-      obs.observe(target, { childList: true, subtree: true });
+      obs.observe(target, {
+        childList: true,
+        subtree: true,
+        characterData: true,
+      });
     };
     if (document.body) attach();
     else
       document.addEventListener("DOMContentLoaded", attach, { once: true });
+  }
+
+  let rescanDebounceTimer = 0;
+  function scheduleDebouncedRescan() {
+    if (!storageReady || !settings.enabled) return;
+    if (rescanDebounceTimer) window.clearTimeout(rescanDebounceTimer);
+    rescanDebounceTimer = window.setTimeout(() => {
+      rescanDebounceTimer = 0;
+      stripProcessedMarkers();
+      scheduleScan();
+    }, 400);
   }
 
   chrome.storage.onChanged.addListener((changes, area) => {
@@ -709,10 +740,27 @@
     }
   });
 
+  window.addEventListener("pageshow", (ev) => {
+    if (!storageReady || !settings.enabled) return;
+    if (ev.persisted) {
+      stripProcessedMarkers();
+      scheduleScan();
+    }
+  });
+
+  document.addEventListener("visibilitychange", () => {
+    if (!storageReady) return;
+    if (document.visibilityState === "visible") scheduleDebouncedRescan();
+  });
+
+  window.addEventListener("popstate", () => scheduleDebouncedRescan());
+
   void (async function start() {
-    settings = await loadSettings();
-    scanDocument();
     initObserver();
+
+    settings = await loadSettings();
+    storageReady = true;
+    scheduleScan();
 
     if (document.readyState === "loading") {
       document.addEventListener("DOMContentLoaded", scheduleScan, {
@@ -722,5 +770,6 @@
 
     window.setTimeout(scheduleScan, 600);
     window.setTimeout(scheduleScan, 2500);
+    window.setTimeout(scheduleScan, 5200);
   })();
 })();
